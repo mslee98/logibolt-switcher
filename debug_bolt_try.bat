@@ -1,0 +1,41 @@
+@echo off
+REM Try different HID command combinations for K950 keyboard and M850 mouse.
+REM Run this and watch which command actually switches your device - then note the slot and params.
+cd /d "%~dp0"
+
+set H=hidapitester-windows-x86_64\hidapitester.exe
+set A=--vidpid 046D:C548 --usage 0x0001 --usagePage 0xFF00 --open
+
+echo ========== Channel 0 - try Slot 1 keyboard, Slot 2 mouse ==========
+echo Trying: keyboard slot 1 - 0x10,0x01,0x08,0x11,0x00
+%H% %A% --send-output 0x10,0x01,0x08,0x11,0x00,0x00,0x00
+timeout /t 2 /nobreak >nul
+echo Trying: mouse    slot 2 - 0x10,0x02,0x09,0x11,0x00
+%H% %A% --send-output 0x10,0x02,0x09,0x11,0x00,0x00,0x00
+timeout /t 2 /nobreak >nul
+
+echo ========== Channel 0 - try Slot 2 keyboard, Slot 1 mouse ==========
+echo Trying: keyboard slot 2 - 0x10,0x02,0x08,0x11,0x00
+%H% %A% --send-output 0x10,0x02,0x08,0x11,0x00,0x00,0x00
+timeout /t 2 /nobreak >nul
+echo Trying: mouse    slot 1 - 0x10,0x01,0x09,0x11,0x00
+%H% %A% --send-output 0x10,0x01,0x09,0x11,0x00,0x00,0x00
+timeout /t 2 /nobreak >nul
+
+echo ========== Channel 0 - alternate params 09,0x1e and 0a,0x1b ==========
+echo Trying: slot 1 - 0x10,0x01,0x09,0x1e,0x00
+%H% %A% --send-output 0x10,0x01,0x09,0x1e,0x00,0x00,0x00
+timeout /t 2 /nobreak >nul
+echo Trying: slot 2 - 0x10,0x02,0x0a,0x1b,0x00
+%H% %A% --send-output 0x10,0x02,0x0a,0x1b,0x00,0x00,0x00
+timeout /t 2 /nobreak >nul
+
+echo ========== With --length 7 ==========
+echo Trying: length 7 - keyboard 2, mouse 1, channel 0
+%H% %A% --length 7 --send-output 0x10,0x02,0x08,0x11,0x00,0x00,0x00
+timeout /t 2 /nobreak >nul
+%H% %A% --length 7 --send-output 0x10,0x01,0x09,0x11,0x00,0x00,0x00
+echo.
+echo If one of the above made your K950 or M850 switch, note that slot and params.
+echo Then we can fix goto_channel0_bolt.bat / goto_channel1_bolt.bat.
+pause

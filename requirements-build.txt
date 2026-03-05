@@ -1,0 +1,2 @@
+# exe 빌드 시에만 필요 (build_exe.bat 실행 시 pip install로 자동 설치)
+pyinstaller>=6.0.0
