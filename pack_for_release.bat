@@ -16,11 +16,13 @@ mkdir "%OUT%"
 
 copy goto_channel0_bolt.bat "%OUT%\"
 copy goto_channel1_bolt.bat "%OUT%\"
+copy debug_bolt_rediscover.bat "%OUT%\"
+copy debug_bolt_rediscover_to2.bat "%OUT%\"
 xcopy hidapitester-windows-x86_64 "%OUT%\hidapitester-windows-x86_64\" /e /i /q
 
 if exist "%ZIP%" del "%ZIP%"
 powershell -NoProfile -Command "Compress-Archive -Path '%OUT%' -DestinationPath '%ZIP%'"
 
 echo.
-echo Done. %ZIP% - contains 0/1 bat + hidapitester only.
+echo Done. %ZIP% - 0/1 bat + rediscover + rediscover_to2 + hidapitester
 pause

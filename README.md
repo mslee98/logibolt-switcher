@@ -57,14 +57,9 @@ Logi Bolt 수신기(USB에 꽂는 동글)는 **HID 명령**을 받을 수 있습
 
 **키보드/마우스 재페어링·세팅 변경 후 인식 안 될 때**
 
-- 재페어링이나 기기 변경 후에는 **슬롯 번호**가 바뀌었을 수 있습니다.
-- **`debug_bolt_rediscover.bat`** 실행 → 슬롯 1·2·3 × 파라미터 여러 조합을 `--length 7`로 차례로 시도합니다.
-- **키보드가 전환된 순간**의 `[Slot ?] 0x??,0x??` 와 **마우스가 전환된 순간**의 것을 각각 메모합니다.
-- 그 조합으로 `goto_channel0_bolt.bat` / `goto_channel1_bolt.bat` 안의 두 줄을 수정하면 됩니다.  
-  예: 키보드가 `[Slot 1] 0x0a,0x1b`에서 됐다면  
-  `0x10,0x01,0x0a,0x1b,0x00,0x00,0x00` (채널0), `0x10,0x01,0x0a,0x1b,0x01,0x00,0x00` (채널1)  
-  마우스가 `[Slot 2] 0x09,0x11`에서 됐다면  
-  `0x10,0x02,0x09,0x11,0x00,0x00,0x00` / `0x10,0x02,0x09,0x11,0x01,0x00,0x00`
+- **2번→1번** 조합 찾기: **`debug_bolt_rediscover.bat`** 실행 (기기를 **2번**에 두고 실행) → 1번으로 바뀌는 줄을 메모해 `goto_channel0_bolt.bat` 에 반영.
+- **1번→2번** 조합 찾기: **`debug_bolt_rediscover_to2.bat`** 실행 (기기를 **1번**에 두고 실행) → 2번으로 바뀌는 줄을 메모해 `goto_channel1_bolt.bat` 에 반영.  
+  릴리스 zip에도 두 rediscover 스크립트가 들어 있으니, 설치 후 둘 다 실행해 보면서 2→1·1→2 각각 동작하는 조합을 찾아 배치에 넣으면 됩니다. (일부 수신기는 1→2 HID를 지원하지 않을 수 있어, 그때는 1번에서는 기기 버튼으로만 2번 전환.)
 
 ## 사용법
 
@@ -111,8 +106,10 @@ Logi Bolt 수신기(USB에 꽂는 동글)는 **HID 명령**을 받을 수 있습
 
 | 포함 | 설명 |
 |------|------|
-| `goto_channel0_bolt.bat` | 2번→1번 페어링 전환 |
-| `goto_channel1_bolt.bat` | 1번→2번 페어링 전환 |
+| `goto_channel0_bolt.bat` | 2번→1번 전환 |
+| `goto_channel1_bolt.bat` | 1번→2번 전환 |
+| `debug_bolt_rediscover.bat` | 2→1 조합 찾기 |
+| `debug_bolt_rediscover_to2.bat` | 1→2 조합 찾기 |
 | `hidapitester-windows-x86_64/` | hidapitester 실행 파일 등 |
 
 ## 앱 아이콘
