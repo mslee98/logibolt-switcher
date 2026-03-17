@@ -1,6 +1,6 @@
 """
 PC1/PC2 채널 전환 UI. 백그라운드 실행 + 트레이 아이콘.
-전역 단축키: Ctrl+Shift+1 = PC1, Ctrl+Shift+2 = PC2
+전역 단축키: Alt+Shift+1 = PC1, Alt+Shift+2 = PC2
 """
 import os
 import subprocess
@@ -147,8 +147,8 @@ def main() -> None:
             root.after(100, icon_obj.stop)
 
     if keyboard:
-        keyboard.add_hotkey("ctrl+shift+1", lambda: run_bat("goto_channel0_bolt.bat"))
-        keyboard.add_hotkey("ctrl+shift+2", lambda: run_bat("goto_channel1_bolt.bat"))
+        keyboard.add_hotkey("alt+shift+1", lambda: run_bat("goto_channel0_bolt.bat"))
+        keyboard.add_hotkey("alt+shift+2", lambda: run_bat("goto_channel1_bolt.bat"))
 
     if pystray and Image:
         icon_path = get_icon_path()
@@ -165,7 +165,7 @@ def main() -> None:
             pystray.MenuItem("Show window", on_show_window, default=True),
             pystray.MenuItem("Exit", on_exit),
         )
-        icon_obj = pystray.Icon("kvm", img, "KVM (Ctrl+Shift+1 / Ctrl+Shift+2)", menu)
+        icon_obj = pystray.Icon("kvm", img, "KVM (Alt+Shift+1 / Alt+Shift+2)", menu)
 
         def run_icon():
             icon_obj.run()
