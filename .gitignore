@@ -1,0 +1,19 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Release pack output - optional: remove if you want to commit the zip
+LOGI-KVM-BOLT-release/
+LOGI-KVM-BOLT-release.zip
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

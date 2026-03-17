@@ -21,7 +21,7 @@ Logi Bolt 수신기(USB에 꽂는 동글)는 **HID 명령**을 받을 수 있습
   **“이 7바이트를 보내면 실제로 채널이 전환되는” 조합**  
   = (슬롯 번호 + 파라미터 바이트 2개)
 - **방법**:  
-  `debug_bolt_try.bat` / `debug_bolt_try_mouse.bat`가 **여러 (슬롯, 파라미터) 조합을 차례로 전송**합니다.  
+  `debug_bolt_rediscover.bat`가 **여러 (슬롯, 파라미터) 조합을 차례로 전송**합니다.  
   그중 **실제로 키보드나 마우스가 다른 PC로 전환된 순간**이 있으면, 그때 쓰인 조합을 메모하고,  
   그걸 `goto_channel0_bolt.bat` / `goto_channel1_bolt.bat` 안에 **고정해서 넣는 것**입니다.
 - **결과**:  
@@ -50,9 +50,7 @@ Logi Bolt 수신기(USB에 꽂는 동글)는 **HID 명령**을 받을 수 있습
    `debug_bolt_list.bat` 실행 → Bolt 수신기(046D:C548)가 보이는지 확인.
 
 2. **채널 명령 조합 찾기**  
-   - 키보드: `debug_bolt_try.bat`  
-   - **마우스만**: `debug_bolt_try_mouse.bat` (슬롯 1·2·3, 여러 파라미터 시도)  
-   실제로 전환되는 순간의 슬롯·파라미터를 메모해 두면 배치에 반영할 수 있습니다.
+   `debug_bolt_rediscover.bat` 실행 → 슬롯 1·2·3 × 여러 파라미터를 차례로 시도. 키보드/마우스가 전환되는 순간의 슬롯·파라미터를 메모해 배치에 반영하면 됩니다.
 
 3. **참고**  
    기기마다 슬롯(페어링 순서)과 파라미터 바이트(0x08,0x11 / 0x09,0x1e 등)가 다를 수 있습니다. Bolt 펌웨어(REV)에 따라 동작하지 않을 수도 있습니다.
@@ -76,7 +74,7 @@ Logi Bolt 수신기(USB에 꽂는 동글)는 **HID 명령**을 받을 수 있습
 ### 화면 맨 위 버튼 + 백그라운드 + 단축키
 
 - **실행** → 처음에는 창 없이 **시스템 트레이**에만 아이콘이 뜹니다. (백그라운드 실행)
-- **전역 단축키**: **Ctrl+1** → PC1(채널 0), **Ctrl+2** → PC2(채널 1) 전환. 다른 창이 활성일 때도 동작합니다.
+- **전역 단축키**: **Ctrl+Shift+1** → PC1(채널 0), **Ctrl+Shift+2** → PC2(채널 1) 전환. 다른 창이 활성일 때도 동작합니다.
 - **트레이 아이콘** 우클릭 → "Show window"로 PC1/PC2 버튼 창 표시, "Exit"로 종료.
 - 창을 닫으면 다시 트레이로만 남고, 단축키는 계속 동작합니다.
 - `keyboard`, `pystray`, `Pillow` 패키지 필요 → `pip install -r requirements.txt` 후 실행. (exe 빌드 시 함께 포함됨)
@@ -91,36 +89,31 @@ Logi Bolt 수신기(USB에 꽂는 동글)는 **HID 명령**을 받을 수 있습
 
 **한 번만 할 일 (개발 PC에서)**
 
-1. **exe 빌드**  
-   `build_exe.bat` 실행 → `dist\ChannelSwitcher.exe` 생성 (Python·PyInstaller 필요).
-
-2. **배포용 압축 만들기**  
+1. **배포용 압축 만들기**  
    `pack_for_release.bat` 실행 →  
    - 폴더: `LOGI-KVM-BOLT-release`  
    - 압축: `LOGI-KVM-BOLT-release.zip`  
-   (venv·소스·빌드 파일 제외, 실행에 필요한 것만 포함.)
+   (릴리스에는 **goto_channel0_bolt.bat**, **goto_channel1_bolt.bat**, **hidapitester-windows-x86_64** 만 포함.)
 
 **각 PC(내부망 A, 외부망 B)에서 할 일**
 
-3. **zip 복사**  
+2. **zip 복사**  
    `LOGI-KVM-BOLT-release.zip`을 USB/공유폴더 등으로 해당 PC에 복사.
 
-4. **압축 풀기**  
+3. **압축 풀기**  
    원하는 위치에 압축 해제 (예: `C:\LOGI-KVM-BOLT-release\`).
 
-5. **실행**  
-   풀린 폴더에서 **`ChannelSwitcher.exe`** 더블클릭.  
-   화면 위에 PC1 / PC2 버튼이 뜨면, 사용하는 PC에서 그대로 쓰면 됨 (Python 설치 불필요).
+4. **실행**  
+   풀린 폴더에서 **`goto_channel0_bolt.bat`** (1번 페어링) 또는 **`goto_channel1_bolt.bat`** (2번 페어링) 더블클릭.  
+   (PC1/PC2 UI exe가 필요하면 프로젝트에서 `build_exe.bat` 후 exe만 이 폴더에 복사해 쓰면 됨.)
 
 **zip 안에 들어 있는 것**
 
 | 포함 | 설명 |
 |------|------|
-| `ChannelSwitcher.exe` | PC1/PC2 전환 UI |
-| `goto_channel0_bolt.bat` | 채널 0 전환 |
-| `goto_channel1_bolt.bat` | 채널 1 전환 |
+| `goto_channel0_bolt.bat` | 2번→1번 페어링 전환 |
+| `goto_channel1_bolt.bat` | 1번→2번 페어링 전환 |
 | `hidapitester-windows-x86_64/` | hidapitester 실행 파일 등 |
-| `README.txt` | 간단 사용 안내 |
 
 ## 앱 아이콘
 
@@ -130,6 +123,38 @@ Logi Bolt 수신기(USB에 꽂는 동글)는 **HID 명령**을 받을 수 있습
   - **.ico 파일**: Windows용 아이콘. 권장 크기 **256×256** 또는 16/32/48/256 멀티사이즈.  
   - PNG/JPG가 있으면 [convertico](https://converticon.com/) 등에서 .ico로 변환 후 `icon.ico`로 저장해 두면 됩니다.  
 - `build_exe.bat` 실행 시 `icon.ico`가 없으면 자동으로 `create_icon.py`로 기본 아이콘을 만듭니다.
+
+## Git 버전 관리 + GitHub Release 배포
+
+1. **저장소 초기화** (아직 안 했다면)
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit"
+   ```
+
+2. **GitHub에 새 저장소 생성**  
+   GitHub → New repository → 이름 예: `LOGI-KVM-BOLT` → Create. (README 추가 안 해도 됨.)
+
+3. **원격 연결 후 푸시**
+   ```bash
+   git remote add origin https://github.com/내아이디/LOGI-KVM-BOLT.git
+   git branch -M main
+   git push -u origin main
+   ```
+
+4. **릴리스용 zip 만들기**  
+   `pack_for_release.bat` 실행 → `LOGI-KVM-BOLT-release.zip` 생성 (0번·1번 배치 + hidapitester만 포함).
+
+5. **GitHub에서 Release 만들기**  
+   저장소 페이지 → **Releases** → **Create a new release**  
+   - **Tag**: 예 `v1.0.0` (Create new tag)  
+   - **Title**: 예 `v1.0.0`  
+   - **Describe**: 변경 내용 적기  
+   - **Attach**: `LOGI-KVM-BOLT-release.zip` 드래그 앤 드롭  
+   - **Publish release** 클릭  
+
+이후 버전 올릴 때: 코드 수정 → `git add` / `commit` / `push` → 다시 zip 만들고 새 Release에 같은 이름의 zip 업로드하면 됩니다.
 
 ## 참고
 
