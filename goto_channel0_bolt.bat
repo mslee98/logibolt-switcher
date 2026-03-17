@@ -1,11 +1,12 @@
 @echo off
 REM Switch to Channel 0 - PC 1 - Logi Bolt receiver
-REM K950 keyboard and M850 mouse - Bolt pairing. Slots/params may need tuning - use debug_bolt_try.bat.
+REM Keyboard = Slot 4, Mouse = Slot 3 (found via debug_bolt_bruteforce_slots.bat [3])
 
 cd /d "%~dp0"
-REM Logi Bolt receiver: VID 046D, PID C548. Unifying uses C52B.
-REM Switch K950 keyboard - Slot 2, params 0x0a/0x1b - working combo from debug_bolt_try.
-hidapitester-windows-x86_64\hidapitester.exe --vidpid 046D:C548 --usage 0x0001 --usagePage 0xFF00 --open --length 7 --send-output 0x10,0x02,0x0a,0x1b,0x00,0x00,0x00
-REM Switch mouse - Slot 3, params 0x0a/0x1b - 2 to 1 pairing
-hidapitester-windows-x86_64\hidapitester.exe --vidpid 046D:C548 --usage 0x0001 --usagePage 0xFF00 --open --length 7 --send-output 0x10,0x03,0x0a,0x1b,0x00,0x00,0x00
+set H=hidapitester-windows-x86_64\hidapitester.exe
+set A=--vidpid 046D:C548 --usage 0x0001 --usagePage 0xFF00 --open --length 7
+
+REM Keyboard Slot 4, then Mouse Slot 3
+%H% %A% --send-output 0x10,0x04,0x0a,0x1b,0x00,0x00,0x00
+%H% %A% --send-output 0x10,0x03,0x0a,0x1b,0x00,0x00,0x00
 echo Switched to Channel 0 - Logi Bolt
